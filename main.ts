@@ -15,10 +15,8 @@ const MIN_NOTIONAL = 1_000_000n; // 1 USDC, the smallest order the replay takes
 
 // The numbers were chosen for how often the rule finishes first in a small paid field, not for
 // its average PnL. They were scored on about 3,200 past 24-hour windows (every third start hour
-// of 398 days), against mock fields of 80 racers that each had to make money on the day before,
-// as this race's dev gate asks, then checked again on other start hours with fresh fields and
-// on the seven real race tapes that publish every racer's result. Near these values the score
-// is flat: no neighbour within reach was better by more than the noise.
+// of 400 days), against mock fields of racers that each had to make money on this race's dev
+// window, as the dev gate asks. Near these values the score is flat.
 const RULES: Rules = {
   // Chance 1, the early pullback: the first close 0.2% under the high of the window so far
   // (6 hours at most), which on most days is within the first half hour. Out at +1.25% over
@@ -28,6 +26,25 @@ const RULES: Rules = {
   // Chance 2, the flush: once chance 1 is closed, a close 2% under the 4-hour high arms it and
   // a 0.3% bounce off the lowest close since buys. Out at +0.8% or at 2% under cost.
   flush: { look: 240, dip: 0.02, bounce: 0.003, target: 0.008, stop: 0.02, trailFrom: 0, trail: 0 },
+  // The wild tape. The legs above are sized for a quiet day, when 1.25% is a good day's move.
+  // After a day like 3 December 2026 (cbBTC down 10%, a 17% high-to-low range) a 1.25% target
+  // is hit in minutes and caps the bot far under what the day pays: on past windows that
+  // followed a 24-hour range of 8% or more, the legs above finished first about 8% of the time
+  // and the wide legs below about 19%. So the rule reads the tape itself: if, between bars 5
+  // and 60, the mean absolute 1-minute move so far reaches 4.5 bps (a quiet day runs near 3,
+  // the hours before this race ran at 15 to 30), it switches for good to the wide legs:
+  //   chance 1 holds for +8% with the same 2% stop and no trail;
+  //   chance 2 waits for a close 4% under the 4-hour high and a 1% bounce, then holds to the
+  //   end with a 3% stop.
+  // The dev window was a quiet day (its reading peaks at 4.0 bps), so the dev grade only
+  // exercises the quiet legs; the wide legs were tested in the lab on history.
+  wild: {
+    early: { look: 360, dip: 0.002, bounce: 0, target: 0.08, stop: 0.02, trailFrom: 0, trail: 0 },
+    flush: { look: 240, dip: 0.04, bounce: 0.01, target: 0, stop: 0.03, trailFrom: 0, trail: 0 },
+    fromBar: 5,
+    toBar: 60,
+    level: 0.00045,
+  },
   slices: 10,      // ten orders of a tenth each: about 0.7 bps of price impact a slice, not 7
   endBars: 8,      // sell what is left over the last eight bars, not in the replay's one closing sale
   totalBars: 1440, // 24 hours of 1-minute bars

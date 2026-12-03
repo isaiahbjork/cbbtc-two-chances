@@ -18,9 +18,19 @@ export interface Leg {
   trail: number;     // then sell when the close is this far under the peak
 }
 
+/** The wide set of legs, and the reading of the opening bars that switches the rule to it. */
+export interface Wild {
+  early: Leg;
+  flush: Leg;
+  fromBar: number;   // first bar the reading is trusted on
+  toBar: number;     // last bar the switch can happen on; after it the choice is final
+  level: number;     // switch when the mean absolute 1-bar move so far (log return) reaches this
+}
+
 export interface Rules {
   early: Leg;
   flush: Leg;
+  wild?: Wild;       // optional: legs for a wild tape (see Wild)
   slices: number;    // orders an entry or an exit is cut into
   endBars: number;   // sell what is left over this many last bars
   totalBars: number; // bars in the window
@@ -49,6 +59,8 @@ export class TwoChances {
   private armed = false;       // the dip has been seen
   private armLow = Infinity;   // lowest close since it was
   private peak = 0;            // highest close since the entry
+  private moved = 0;           // sum of the absolute 1-bar log returns so far
+  private wildOn = false;      // the opening read as wild: the wide legs are in force
 
   constructor(rules: Rules) {
     this.rules = rules;
@@ -66,7 +78,13 @@ export class TwoChances {
   decide(seen: Seen): Move {
     const { rules } = this;
     const { price } = seen;
+    const n = this.closes.length;
+    if (n > 0) this.moved += Math.abs(Math.log(price / this.closes[n - 1]));
     this.closes.push(price);
+    const wild = rules.wild;
+    if (wild && !this.wildOn && n >= wild.fromBar && n <= wild.toBar && this.moved / n >= wild.level) this.wildOn = true;
+    const early = this.wildOn && wild ? wild.early : rules.early;
+    const flush = this.wildOn && wild ? wild.flush : rules.flush;
     const left = rules.totalBars - 1 - seen.seq; // batches still to come after this one
     if (left <= 0) return WAIT;                  // an order sent on the last batch is refused
 
@@ -89,7 +107,7 @@ export class TwoChances {
     }
 
     if (seen.holding) {
-      const leg = this.leg === 1 ? rules.early : rules.flush;
+      const leg = this.leg === 1 ? early : flush;
       const gain = price / seen.cost - 1;
       let out = left <= rules.endBars;
       if (leg.target > 0 && gain >= leg.target) out = true;
@@ -115,7 +133,7 @@ export class TwoChances {
     if (this.entered >= 1) return WAIT;
     if (left <= rules.endBars + rules.slices) return WAIT; // too late to get in and out in slices
 
-    const leg = this.leg === 1 ? rules.early : rules.flush;
+    const leg = this.leg === 1 ? early : flush;
     const top = this.high(leg.look);
     if (!this.armed && price <= top * (1 - leg.dip)) {
       this.armed = true;
