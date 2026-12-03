@@ -28,34 +28,17 @@ orders. Whatever is still held eight bars before the end is sold over those bars
 ## Why this rule
 
 The race pays by rank, and most of the money is at the top, so the rule was chosen for how
-often it finishes first, not for its average day.
+often it finishes near the top, not for its average day.
 
-This race has an entry fee, and the one paid race run before it had about 80 trading racers,
-not the thousands of a free one. Against thousands, first place needs a near-perfect day.
-Against 80, a rule that is merely early and full-size wins much more often, because the dev
-gate thins out its rivals: every racer must have made money on the 24 hours before the race
-opened, and on a falling day like this bounty's dev window that mostly admits dip buyers who
-wait for a deep dip. On a day that drifts up from the start they stay in cash.
+The numbers come from a lab outside this repository: candidates were replayed on about 3,200
+past 24-hour windows of Binance 1-minute BTC (many start hours of 398 days) beside mock fields
+of rival bots, then checked on other start hours with fresh fields and on the real tapes of
+earlier races. Near the chosen values the score is flat, so the exact numbers are not tuned
+to a peak.
 
-The numbers come from a lab, not from this repository:
-
-- A mock field: each entrant draws a few random dip, breakout and timed-hold bots, keeps the
-  one that did best on the dev day and races only if that one made money. Its spread matched
-  the real paid race of 2 December (best racer +11.7 mock, +11.2 real; share of racers above
-  zero 25% mock, 23% real), and on six of the seven real race tapes that publish every racer's
-  result its top was as strong as the real field's or stronger.
-- Candidates were scored on about 3,200 past 24-hour windows of Binance 1-minute BTC (every
-  third start hour of 398 days) by their chance of beating all of 80 racers drawn from that
-  field, then checked on other start hours with fresh fields, and against a field tuned on
-  this bounty's own dev window.
-- In those tests this rule finished first on about 14% of days and in the first five on
-  about 26 to 30%. Its neighbours scored the same within the noise, so the exact numbers
-  are not tuned to a peak.
-
-Those shares are a model's, not a promise. They rest on a mock field standing in for people
-who have not entered yet. The rule's average day loses about 2 USDC, and a day that falls
-from the start can cost it two stops, about 40 USDC: it is built to win a small field, not
-to be safe.
+That is a model, not a promise: it rests on mock rivals standing in for people who have not
+entered yet. The rule's average day loses about 2 USDC, and a day that falls from the start
+can cost it two stops, about 40 USDC. It is built to place high, not to be safe.
 
 On this bounty's dev window it made +5.30 USDC: the early position gave back a 0.9% pop and
 left on the trail slightly under cost, and the flush position took its +0.8%.
