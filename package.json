@@ -1,0 +1,10 @@
+{
+  "name": "cbbtc-two-chances",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A cbBTC/USDC bot for make.fun's 24-hour BTC race: an early pullback ride, then one flush buy.",
+  "scripts": {
+    "start": "node main.ts"
+  }
+}
